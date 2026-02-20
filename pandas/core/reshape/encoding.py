@@ -49,6 +49,7 @@ def get_dummies(
     sparse: bool = False,
     drop_first: bool = False,
     dtype: NpDtype | None = None,
+    normalize: bool = False,
 ) -> DataFrame:
     """
     Convert categorical variable into dummy/indicator variables.
@@ -236,6 +237,12 @@ def get_dummies(
             drop_first=drop_first,
             dtype=dtype,
         )
+    if normalize:
+        dummy_cols = result.select_dtypes(include=["bool", "number"]).columns
+        row_sums = result[dummy_cols].sum(axis=1)
+        row_sums = row_sums.replace(0, 1)
+        result[dummy_cols] = result[dummy_cols].astype(float).div(row_sums, axis=0)
+
     return result
 
 
