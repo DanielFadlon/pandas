@@ -66,6 +66,7 @@ def cut(
     include_lowest: bool = False,
     duplicates: str = "raise",
     ordered: bool = True,
+    errors: str = "raise",
 ):
     """
     Bin values into discrete intervals.
