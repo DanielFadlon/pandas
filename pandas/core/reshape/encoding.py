@@ -49,6 +49,7 @@ def get_dummies(
     sparse: bool = False,
     drop_first: bool = False,
     dtype: NpDtype | None = None,
+    observed: bool = False,
 ) -> DataFrame:
     """
     Convert categorical variable into dummy/indicator variables.
@@ -236,6 +237,29 @@ def get_dummies(
             drop_first=drop_first,
             dtype=dtype,
         )
+    if observed:
+        observed_cats = set()
+        if isinstance(data, DataFrame):
+            for col in data_to_encode.columns:
+                observed_cats.update(data_to_encode[col].dropna().unique())
+        else:
+            observed_cats.update(Series(data, copy=False).dropna().unique())
+        cols_to_keep = [
+            c for c in result.columns
+            if not any(
+                str(c).endswith(str(cat))
+                for cat in (
+                    set(
+                        Series(data, copy=False).cat.categories
+                        if hasattr(Series(data, copy=False), "cat")
+                        else []
+                    )
+                    - observed_cats
+                )
+            )
+        ]
+        result = result[cols_to_keep]
+
     return result
 
 
