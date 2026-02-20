@@ -273,10 +273,13 @@ def to_numeric(
 
         if typecodes is not None:
             # from smallest to largest
-            for typecode in typecodes:
-                dtype = np.dtype(typecode)
-                if dtype.itemsize <= values.dtype.itemsize:
-                    values = maybe_downcast_numeric(values, dtype)
+            if len(values) == 0:
+                values = values.astype(np.dtype(typecodes[0]))
+            else:
+                for typecode in typecodes:
+                    dtype = np.dtype(typecode)
+                    if dtype.itemsize <= values.dtype.itemsize:
+                        values = maybe_downcast_numeric(values, dtype)
 
                     # successful conversion
                     if values.dtype == dtype:
