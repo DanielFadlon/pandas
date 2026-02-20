@@ -3794,6 +3794,26 @@ class DataFrame(NDFrame, OpsMixin):
             show_counts=show_counts,
         )
 
+    def total_memory_usage(self, deep: bool = True) -> int:
+        """
+        Return total memory consumption of the DataFrame in bytes.
+
+        Parameters
+        ----------
+        deep : bool, default True
+            Introspect data deeply for system-level memory consumption.
+
+        Returns
+        -------
+        int
+            Total memory usage in bytes including the index.
+
+        See Also
+        --------
+        DataFrame.memory_usage : Memory usage of each column.
+        """
+        return int(self.memory_usage(index=True, deep=deep).sum())
+
     def memory_usage(self, index: bool = True, deep: bool = False) -> Series:
         """
         Return the memory usage of each column in bytes.
