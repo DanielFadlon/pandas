@@ -220,6 +220,10 @@ def validate_integer(
     if val is None:
         return val
 
+    import math as _math
+    if isinstance(val, float) and (not _math.isfinite(val)):
+        raise ValueError(f"'{name}' must be an integer, got non-finite value: {val}")
+
     msg = f"'{name:s}' must be an integer >={min_val:d}"
     if is_float(val):
         if int(val) != val:
