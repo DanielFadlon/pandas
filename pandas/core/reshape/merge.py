@@ -2653,6 +2653,36 @@ class _AsOfMerge(_OrderedMerge):
             )
 
 
+def _validate_tolerance(tolerance, lk_dtype):
+    """Validate tolerance value for asof merge."""
+    if tolerance is None:
+        return
+    if needs_i8_conversion(lk_dtype):
+        if not isinstance(tolerance, datetime.timedelta):
+            raise MergeError(
+                f"incompatible tolerance {tolerance}, must be compat "
+                f"with type {lk_dtype!r}"
+            )
+        if tolerance < Timedelta(0):
+            raise MergeError("tolerance must be positive")
+    elif is_integer_dtype(lk_dtype):
+        if not is_integer(tolerance):
+            raise MergeError(
+                f"incompatible tolerance {tolerance}, must be compat "
+                f"with type {lk_dtype!r}"
+            )
+        if tolerance < 0:
+            raise MergeError("tolerance must be positive")
+    elif is_float_dtype(lk_dtype):
+        if not is_number(tolerance):
+            raise MergeError(
+                f"incompatible tolerance {tolerance}, must be compat "
+                f"with type {lk_dtype!r}"
+            )
+        if tolerance < 0:
+            raise MergeError("tolerance must be positive")
+
+
 def _get_multiindex_indexer(
     join_keys: list[ArrayLike], index: MultiIndex, sort: bool
 ) -> tuple[npt.NDArray[np.intp], npt.NDArray[np.intp]]:
