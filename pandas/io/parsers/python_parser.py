@@ -857,7 +857,11 @@ class PythonParser(ParserBase):
         if len(first_row_bom) > 1 and first_row_bom[1] == self.quotechar:
             start = 2
             quote = first_row_bom[1]
-            end = first_row_bom[2:].index(quote) + 2
+            try:
+                end = first_row_bom[2:].index(quote) + 2
+            except ValueError:
+                new_row_list: list[Scalar] = [first_row_bom[1:]]
+                return new_row_list + first_row[1:]
 
             # Extract the data between the quotation marks
             new_row = first_row_bom[start:end]
