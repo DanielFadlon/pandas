@@ -821,7 +821,7 @@ class PythonParser(ParserBase):
         else:
             return self._next_line()
 
-    def _check_for_bom(self, first_row: list[Scalar]) -> list[Scalar]:
+    def _strip_bom(self, first_row: list[Scalar]) -> list[Scalar]:
         """
         Checks whether the file begins with the BOM character.
         If it does, remove it. In addition, if there is quoting
@@ -937,7 +937,7 @@ class PythonParser(ParserBase):
         # which could contain the BOM at the
         # beginning of it.
         if self.pos == 1:
-            line = self._check_for_bom(line)
+            line = self._strip_bom(line)
 
         self.line_pos += 1
         self.buf.append(line)
