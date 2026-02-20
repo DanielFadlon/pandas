@@ -326,6 +326,15 @@ def describe_timestamp_1d(data: Series, percentiles: Sequence[float]) -> Series:
     return Series(d, index=stat_index, name=data.name)
 
 
+DESCRIBE_DISPATCH: dict[str, Callable] = {
+    "bool": describe_categorical_1d,
+    "numeric": describe_numeric_1d,
+    "datetime": describe_timestamp_1d,
+    "timedelta": describe_numeric_1d,
+    "categorical": describe_categorical_1d,
+}
+
+
 def select_describe_func(
     data: Series,
 ) -> Callable:
@@ -337,15 +346,15 @@ def select_describe_func(
         Series to be described.
     """
     if is_bool_dtype(data.dtype):
-        return describe_categorical_1d
+        return DESCRIBE_DISPATCH["bool"]
     elif is_numeric_dtype(data):
-        return describe_numeric_1d
+        return DESCRIBE_DISPATCH["numeric"]
     elif data.dtype.kind == "M" or isinstance(data.dtype, DatetimeTZDtype):
-        return describe_timestamp_1d
+        return DESCRIBE_DISPATCH["datetime"]
     elif data.dtype.kind == "m":
-        return describe_numeric_1d
+        return DESCRIBE_DISPATCH["timedelta"]
     else:
-        return describe_categorical_1d
+        return DESCRIBE_DISPATCH["categorical"]
 
 
 def _refine_percentiles(
