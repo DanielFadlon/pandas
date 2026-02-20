@@ -78,6 +78,28 @@ from pandas.core.indexes.api import (
 from pandas.core.indexes.datetimes import DatetimeIndex
 from pandas.core.indexes.timedeltas import TimedeltaIndex
 
+
+def format_bytes(num_bytes: int) -> str:
+    """
+    Convert an integer byte count into a human-readable string.
+
+    Uses 1024-based (binary) units up to TB.
+
+    Parameters
+    ----------
+    num_bytes : int
+        Number of bytes.
+
+    Returns
+    -------
+    str
+    """
+    for unit in ("B", "KB", "MB", "GB"):
+        if abs(num_bytes) < 1024:
+            return f"{num_bytes:.1f} {unit}"
+        num_bytes /= 1024
+    return f"{num_bytes:.1f} TB"
+
 from pandas.io.common import (
     check_parent_directory,
     stringify_path,
