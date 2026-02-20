@@ -78,6 +78,34 @@ from pandas.core.indexes.api import (
 from pandas.core.indexes.datetimes import DatetimeIndex
 from pandas.core.indexes.timedeltas import TimedeltaIndex
 
+
+def format_dtypes(df) -> str:
+    """
+    Return a compact multi-line summary of column dtypes in a DataFrame.
+
+    Parameters
+    ----------
+    df : DataFrame
+        The DataFrame to summarize.
+
+    Returns
+    -------
+    str
+    """
+    if df.columns.empty:
+        return ""
+    from collections import defaultdict
+
+    groups: dict[str, list[str]] = defaultdict(list)
+    for col in df.columns:
+        groups[str(df[col].dtype)].append(str(col))
+    lines = []
+    for dtype, cols in groups.items():
+        n = len(cols)
+        word = "column" if n == 1 else "columns"
+        lines.append(f"{dtype:<9}: {', '.join(cols)} ({n} {word})")
+    return "\n".join(lines)
+
 from pandas.io.common import (
     check_parent_directory,
     stringify_path,
