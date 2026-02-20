@@ -2515,6 +2515,9 @@ class _AsOfMerge(_OrderedMerge):
             elif is_integer_dtype(lt.dtype):
                 if not is_integer(self.tolerance):
                     raise MergeError(msg)
+                import math as _math
+                if isinstance(self.tolerance, float) and _math.isnan(self.tolerance):
+                    raise MergeError("tolerance must not be NaN")
                 if self.tolerance < 0:
                     raise MergeError("tolerance must be positive")
 
