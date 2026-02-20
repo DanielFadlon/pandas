@@ -326,6 +326,23 @@ def describe_timestamp_1d(data: Series, percentiles: Sequence[float]) -> Series:
     return Series(d, index=stat_index, name=data.name)
 
 
+def describe_timedelta_1d(data: Series, percentiles: Sequence[float]) -> Series:
+    """Describe series containing timedelta64 dtype."""
+    from pandas import Series as _Series
+
+    formatted_percentiles = format_percentiles(percentiles)
+    stat_index = ["count", "mean", "std", "min", *formatted_percentiles, "max"]
+    d = [
+        data.count(),
+        data.mean(),
+        data.std(),
+        data.min(),
+        *data.quantile(percentiles).tolist(),
+        data.max(),
+    ]
+    return _Series(d, index=stat_index, name=data.name)
+
+
 def select_describe_func(
     data: Series,
 ) -> Callable:
@@ -343,7 +360,7 @@ def select_describe_func(
     elif data.dtype.kind == "M" or isinstance(data.dtype, DatetimeTZDtype):
         return describe_timestamp_1d
     elif data.dtype.kind == "m":
-        return describe_numeric_1d
+        return describe_timedelta_1d
     else:
         return describe_categorical_1d
 
