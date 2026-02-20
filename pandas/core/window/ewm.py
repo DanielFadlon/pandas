@@ -72,8 +72,8 @@ def get_center_of_mass(
 
     # Convert to center of mass; domain checks ensure 0 < alpha <= 1
     if comass is not None:
-        if comass < 0:
-            raise ValueError("comass must satisfy: comass >= 0")
+        if np.isnan(comass) or comass < 0:
+            raise ValueError("comass must satisfy: comass >= 0 and not NaN")
     elif span is not None:
         if span < 1:
             raise ValueError("span must satisfy: span >= 1")
