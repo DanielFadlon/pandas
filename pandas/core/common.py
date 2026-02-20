@@ -42,6 +42,34 @@ from pandas.core.dtypes.generic import (
 )
 from pandas.core.dtypes.inference import iterable_not_string
 
+
+def validate_column_names(names) -> None:
+    """
+    Validate a sequence of column names for duplicates and invalid values.
+
+    Parameters
+    ----------
+    names : sequence of Hashable
+        Column names to validate.
+
+    Raises
+    ------
+    ValueError
+        If there are duplicate names or names that are None or empty strings.
+    """
+    seen = set()
+    dupes = set()
+    for n in names:
+        if n is None or (isinstance(n, str) and n == ""):
+            raise ValueError(
+                f"Column names must not be None or empty strings, got: {n!r}"
+            )
+        if n in seen:
+            dupes.add(n)
+        seen.add(n)
+    if dupes:
+        raise ValueError(f"Duplicate column names found: {sorted(dupes)}")
+
 from pandas.core.col import Expression
 
 if TYPE_CHECKING:
