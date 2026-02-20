@@ -392,9 +392,7 @@ def interpolate_2d_inplace(
     if method == "time":
         if not needs_i8_conversion(index.dtype):
             raise ValueError(
-                "time-weighted interpolation only works "
-                "on Series or DataFrames with a "
-                "DatetimeIndex"
+                "method='time' requires a DatetimeIndex"
             )
         method = "values"
 
