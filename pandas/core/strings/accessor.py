@@ -2808,6 +2808,40 @@ class StringMethods(NoNewAttributesMixin):
         return self._wrap_result(result)
 
     @forbid_nonstring_types(["bytes"])
+    def to_snake_case(self):
+        """
+        Convert strings from camelCase/PascalCase to snake_case.
+
+        Returns
+        -------
+        Series/Index: object
+
+        See Also
+        --------
+        Series.str.lower : Converts strings to lowercase.
+        Series.str.upper : Converts strings to uppercase.
+
+        Examples
+        --------
+        >>> s = pd.Series(["camelCase", "PascalCase"])
+        >>> s.str.to_snake_case()
+        0    camel_case
+        1    pascal_case
+        dtype: object
+        """
+        import re
+
+        def _to_snake(val):
+            if not isinstance(val, str):
+                return val
+            s1 = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", val)
+            s2 = re.sub(r"([a-z\d])([A-Z])", r"\1_\2", s1)
+            return s2.lower()
+
+        result = self._data.map(_to_snake)
+        return self._wrap_result(result)
+
+    @forbid_nonstring_types(["bytes"])
     def wrap(
         self,
         width: int,
