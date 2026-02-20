@@ -79,6 +79,34 @@ from pandas.core.construction import (
 )
 from pandas.core.indexers import validate_indices
 
+
+def is_monotonic_array(arr, direction="increasing", strict=False) -> bool:
+    """
+    Check if array values are monotonically increasing or decreasing.
+
+    Parameters
+    ----------
+    arr : array-like
+        1-D array to check.
+    direction : {"increasing", "decreasing"}, default "increasing"
+        Direction of monotonicity.
+    strict : bool, default False
+        If True, check strict monotonicity.
+
+    Returns
+    -------
+    bool
+    """
+    arr = np.asarray(arr)
+    if len(arr) <= 1:
+        return True
+    diff = np.diff(arr)
+    if direction == "increasing":
+        return bool(np.all(diff > 0) if strict else np.all(diff >= 0))
+    elif direction == "decreasing":
+        return bool(np.all(diff < 0) if strict else np.all(diff <= 0))
+    raise ValueError(f"direction must be 'increasing' or 'decreasing', got {direction!r}")
+
 if TYPE_CHECKING:
     from pandas._typing import (
         AnyArrayLike,
