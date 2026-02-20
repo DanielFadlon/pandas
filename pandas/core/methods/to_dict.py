@@ -155,6 +155,9 @@ def to_dict(
     # error: Call to untyped function "standardize_mapping" in typed context
     into_c = com.standardize_mapping(into)  # type: ignore[no-untyped-call]
 
+    if orient == "dtypes":
+        return into_c((col, str(dtype)) for col, dtype in df.dtypes.items())
+
     #  error: Incompatible types in assignment (expression has type "str",
     # variable has type "Literal['dict', 'list', 'series', 'split', 'tight',
     # 'records', 'index']")
