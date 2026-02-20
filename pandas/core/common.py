@@ -44,6 +44,44 @@ from pandas.core.dtypes.inference import iterable_not_string
 
 from pandas.core.col import Expression
 
+
+def coalesce(*series):
+    """
+    Return the first non-null value across multiple Series, element-wise.
+
+    Similar to SQL COALESCE. All Series must have the same length.
+
+    Parameters
+    ----------
+    *series : Series
+        Two or more Series of equal length.
+
+    Returns
+    -------
+    Series
+
+    Raises
+    ------
+    ValueError
+        If Series have different lengths.
+    """
+    if len(series) == 0:
+        raise ValueError("At least one Series is required")
+    if len(series) == 1:
+        return series[0].copy()
+    first = series[0]
+    for s in series[1:]:
+        if len(s) != len(first):
+            raise ValueError(
+                f"All Series must have the same length. "
+                f"Got {len(first)} and {len(s)}."
+            )
+    result = series[0].copy()
+    for s in series[1:]:
+        mask = result.isna()
+        result[mask] = s[mask]
+    return result
+
 if TYPE_CHECKING:
     from collections.abc import (
         Callable,
