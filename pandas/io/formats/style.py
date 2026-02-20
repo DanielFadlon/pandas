@@ -3675,6 +3675,52 @@ class Styler(StylerRenderer):
             props=props,
         )
 
+    def highlight_outliers(
+        self,
+        color: str = "red",
+        method: str = "iqr",
+        threshold: float = 1.5,
+        subset=None,
+        axis=0,
+        props=None,
+    ):
+        """
+        Highlight outliers with a style.
+
+        Parameters
+        ----------
+        color : str, default 'red'
+            Background color for highlighting.
+        method : str, default 'iqr'
+            Outlier detection method. Only 'iqr' is supported.
+        threshold : float, default 1.5
+            IQR multiplier for outlier bounds.
+        subset : optional
+            Subset of data to highlight.
+        axis : int, default 0
+            Apply to each column (0), row (1), or entire table (None).
+        props : str, optional
+            CSS properties.
+
+        Returns
+        -------
+        Styler
+        """
+        if props is None:
+            props = f"background-color: {color};"
+
+        def _highlight(data, props):
+            q1 = data.quantile(0.25)
+            q3 = data.quantile(0.75)
+            iqr = q3 - q1
+            return np.where(
+                (data < q1 - threshold * iqr) | (data > q3 + threshold * iqr),
+                props,
+                "",
+            )
+
+        return self.apply(_highlight, axis=axis, subset=subset, props=props)
+
     def highlight_min(
         self,
         subset: Subset | None = None,
